@@ -1,0 +1,20 @@
+{
+  "name": "FonGetiri — Para Piyasası Fonu Simülatörü",
+  "short_name": "FonGetiri",
+  "description": "VakıfBank VK6, Yapı Kredi ve Ziraat para piyasası fonları için aylık eklemeli 3 yıllık getiri ve stopaj simülatörü.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6fb",
+  "theme_color": "#0f766e",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

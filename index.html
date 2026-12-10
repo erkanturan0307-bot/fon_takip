@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FonGetiri" />
+  <title>FonGetiri — Para Piyasası Fonu & 3 Yıllık Birikim Simülatörü</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">₺</div>
+        <div>
+          <h1>FonGetiri</h1>
+          <p class="subtitle">VakıfBank (VK6), Yapı Kredi ve Ziraat Para Piyasası Fonu Simülatörü</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnInstallPwa" class="btn btn-outline hidden" type="button">
+          Uygulamayı Kur
+        </button>
+        <button id="btnResetDefaults" class="btn btn-ghost" type="button" title="Varsayılan değerlere dön">
+          Sıfırla
+        </button>
+        <button id="btnAddCustomFund" class="btn btn-primary" type="button">
+          + Özel Fon Ekle
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-grid">
+      <!-- Left Sidebar: Inputs & Fund Selector -->
+      <aside class="sidebar">
+        <!-- Mode Tabs -->
+        <section id="secFunds" class="card">
+          <div class="card-header">
+            <h2>1. Yatırım Modu & Fon Seçimi</h2>
+            <div class="segmented" role="tablist" aria-label="Hesaplama Modu">
+              <button id="tabSingle" class="seg-btn active" role="tab" aria-selected="true" type="button">Tek Fon</button>
+              <button id="tabPortfolio" class="seg-btn" role="tab" aria-selected="false" type="button">Karma Portföy</button>
+            </div>
+          </div>
+
+          <p class="hint" id="modeHint">
+            Aşağıdaki listeden bir para piyasası fonu seçin veya oranlarını kendi beklentinize göre düzenleyin.
+          </p>
+
+          <!-- Fund List -->
+          <div id="fundList" class="fund-list" aria-live="polite"></div>
+
+          <div id="portfolioWeightSummary" class="weight-summary hidden">
+            <span>Toplam Portföy Ağırlığı:</span>
+            <strong id="totalWeightBadge">%100</strong>
+          </div>
+        </section>
+
+        <!-- Investment Parameters -->
+        <section id="secPlan" class="card">
+          <div class="card-header">
+            <h2>2. Birikim & Ekleme Planı</h2>
+          </div>
+
+          <div class="form-group">
+            <label for="initialAmount">Mevcut Birikim (Başlangıç Tutarı)</label>
+            <div class="input-with-unit">
+              <input id="initialAmount" type="number" min="0" step="1000" value="100000" />
+              <span class="unit">TL</span>
+            </div>
+            <div class="quick-pills" data-target="initialAmount">
+              <button type="button" data-val="50000">50 B</button>
+              <button type="button" data-val="100000">100 B</button>
+              <button type="button" data-val="250000">250 B</button>
+              <button type="button" data-val="500000">500 B</button>
+              <button type="button" data-val="1000000">1 M</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="monthlyAdd">Aylık Düzenli Ekleme</label>
+            <div class="input-with-unit">
+              <input id="monthlyAdd" type="number" min="0" step="500" value="10000" />
+              <span class="unit">TL / ay</span>
+            </div>
+            <div class="quick-pills" data-target="monthlyAdd">
+              <button type="button" data-val="5000">5 B</button>
+              <button type="button" data-val="10000">10 B</button>
+              <button type="button" data-val="20000">20 B</button>
+              <button type="button" data-val="35000">35 B</button>
+              <button type="button" data-val="50000">50 B</button>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="horizonMonths">Vade Süresi</label>
+              <div class="input-with-unit">
+                <input id="horizonMonths" type="number" min="1" max="120" step="1" value="36" />
+                <span class="unit">Ay</span>
+              </div>
+              <div class="quick-pills" data-target="horizonMonths">
+                <button type="button" data-val="12">1 Yıl</button>
+                <button type="button" data-val="24">2 Yıl</button>
+                <button type="button" data-val="36" class="active-pill">3 Yıl</button>
+                <button type="button" data-val="60">5 Yıl</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="annualStepUp">Yıllık Ekleme Artışı</label>
+              <div class="input-with-unit">
+                <input id="annualStepUp" type="number" min="0" max="100" step="1" value="0" />
+                <span class="unit">% / yıl</span>
+              </div>
+              <span class="field-note">Maaş zammı gibi her 12 ayda aylık ekleme artışı</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Return & Tax Parameters -->
+        <section class="card">
+          <div class="card-header">
+            <h2>3. Getiri Bazı & Stopaj</h2>
+          </div>
+
+          <div class="form-group">
+            <label for="rateBasis">Getiri Hesaplama Bazı</label>
+            <select id="rateBasis">
+              <option value="monthly1m" selected>Son 1 Aylık Gerçekleşen Oran (Güncel Eğilim)</option>
+              <option value="annual1y">Son 1 Yıllık Bileşik Ortalama (Yüksek Faiz Dönemi)</option>
+              <option value="custom">Özel Beklenen Aylık Oran Belirle</option>
+            </select>
+          </div>
+
+          <div id="customRateBox" class="form-group hidden">
+            <label for="customMonthlyRate">
+              Beklenen Aylık Getiri Oranı: <strong id="customRateVal">%2,85</strong>
+            </label>
+            <input id="customMonthlyRate" type="range" min="0.5" max="5.5" step="0.05" value="2.85" />
+            <div class="range-labels">
+              <span>%0,5 / ay (~%6,2 yıl)</span>
+              <span id="customRateAnnualEq">Yıllık bileşik: ~%40,1</span>
+              <span>%5,5 / ay (~%90,1 yıl)</span>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="taxRate">Stopaj Oranı (Kazanç Üzerinden)</label>
+              <select id="taxRate">
+                <option value="17.5" selected>%17,5 (Bireysel - 2026 Güncel)</option>
+                <option value="10">%10 (Kurumsal / Eski Kademe)</option>
+                <option value="15">%15 (Önceki Dönem)</option>
+                <option value="0">%0 (Brüt / Stopajsız Görünüm)</option>
+                <option value="custom">Özel Oran</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="customTaxBox">
+              <label for="customTaxInput">Özel Stopaj (%)</label>
+              <div class="input-with-unit">
+                <input id="customTaxInput" type="number" min="0" max="50" step="0.5" value="17.5" />
+                <span class="unit">%</span>
+              </div>
+            </div>
+
+            <div class="form-group" id="rateDecayBox">
+              <label for="annualRateChange">Yıllık Faiz Değişimi (Senaryo)</label>
+              <div class="input-with-unit">
+                <input id="annualRateChange" type="number" min="-3" max="3" step="0.1" value="0" />
+                <span class="unit">puan/yıl</span>
+              </div>
+              <span class="field-note">Örn: -0,5 girerseniz aylık getiri her yıl 0,5 puan düşer</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Content: Dashboard, Charts, Comparison, Table -->
+      <section class="content">
+        <!-- Active Fund Banner -->
+        <div class="active-banner card" id="activeFundBanner"></div>
+
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-highlight">
+            <span class="kpi-label" id="kpiEndLabel">36. Ay Sonu Net Fon Tutarı</span>
+            <strong class="kpi-value" id="kpiNetFinal">—</strong>
+            <span class="kpi-sub" id="kpiGrossFinal">Brüt: —</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label">Toplam Yatırılan Ana Para</span>
+            <strong class="kpi-value" id="kpiTotalPrincipal">—</strong>
+            <span class="kpi-sub" id="kpiPrincipalBreakdown">—</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label">Net Fon Kazancı (Stopaj Sonrası)</span>
+            <strong class="kpi-value positive" id="kpiNetProfit">—</strong>
+            <span class="kpi-sub" id="kpiTaxPaid">Tahmini Stopaj: —</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label" id="kpiPassiveLabel">36. Aydaki Aylık Pasif Getiri</span>
+            <strong class="kpi-value accent" id="kpiLastMonthGain">—</strong>
+            <span class="kpi-sub" id="kpiMultiplier">Toplam Büyüme: —</span>
+          </article>
+        </div>
+
+        <!-- Growth Chart Card -->
+        <section id="secSummary" class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2>Birikim & Bileşik Getiri Projeksiyonu</h2>
+              <p class="hint" id="chartSubtitle">36 aylık süreçte ana para ve net bileşik getiri gelişimi</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="dot dot-net"></i>Net Toplam Değer</span>
+              <span class="legend-item"><i class="dot dot-gross"></i>Brüt Toplam Değer</span>
+              <span class="legend-item"><i class="dot dot-principal"></i>Yatırılan Ana Para</span>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg id="growthChart" viewBox="0 0 860 320" preserveAspectRatio="none" aria-label="Fon büyüme grafiği"></svg>
+            <div id="chartTooltip" class="chart-tooltip hidden"></div>
+          </div>
+        </section>
+
+        <!-- Fund Comparison Section -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Banka Fonları Karşılaştırması (<span id="compHorizonLabel">36 Ay</span> Sonu)</h2>
+              <p class="hint">Aynı başlangıç birikimi ve aylık ekleme ile tüm listedeki fonların tahmini vade sonu sonuçları</p>
+            </div>
+          </div>
+          <div id="comparisonBars" class="comparison-bars"></div>
+        </section>
+
+        <!-- Monthly Schedule Table -->
+        <section id="secTable" class="card">
+          <div class="card-header">
+            <div>
+              <h2>Ay-Ay Fon Durumu Tablosu</h2>
+              <p class="hint">Her ayın dönem başı bakiyesi, yeni ekleme, brüt getiri, stopaj ve net fon tutarı</p>
+            </div>
+            <div class="table-actions">
+              <button id="btnToggleAllRows" class="btn btn-ghost btn-sm" type="button">Tüm Ayları Göster</button>
+              <button id="btnExportCsv" class="btn btn-outline btn-sm" type="button">CSV İndir</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th>Ay</th>
+                  <th>Tarih</th>
+                  <th>Aylık Oran</th>
+                  <th>Dönem Başı</th>
+                  <th>Aylık Ekleme</th>
+                  <th>Aylık Brüt Getiri</th>
+                  <th>Birikimli Stopaj</th>
+                  <th>Net Fon Tutarı</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Disclaimer -->
+        <footer class="disclaimer">
+          <strong>Bilgilendirme:</strong> Varsayılan fon oranları VakıfBank (VK6), Yapı Kredi (PPI, YPT) ve Ziraat Portföy (TZL, ZPO) para piyasası fonlarının güncel piyasa verileri referans alınarak hazırlanmıştır. Para piyasası fonlarının getirileri günlük piyasa faizlerine göre değişir; geçmiş getiriler gelecek dönem getirilerinin garantisi değildir. İstediğiniz fonun getiri oranını kart üzerindeki kalem/düzenleme alanından güncelleyebilirsiniz.
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Fund Modal -->
+  <div id="customFundModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Yeni Fon Ekle</h3>
+        <button id="btnCloseModal" class="icon-btn" type="button" aria-label="Kapat">&times;</button>
+      </div>
+      <form id="customFundForm">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="newFundCode">Fon Kodu (Örn: IHK, NNF)</label>
+            <input id="newFundCode" type="text" maxlength="8" required placeholder="Örn: ZPP" />
+          </div>
+          <div class="form-group">
+            <label for="newFundBank">Kurum / Banka</label>
+            <input id="newFundBank" type="text" required placeholder="Örn: Ziraat Portföy" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newFundName">Fon Adı</label>
+          <input id="newFundName" type="text" required placeholder="Örn: Para Piyasası (TL) Fonu" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="newFundMonthly">1 Aylık Getiri (%)</label>
+            <input id="newFundMonthly" type="number" step="0.01" min="0" max="30" required value="2.85" />
+          </div>
+          <div class="form-group">
+            <label for="newFundAnnual">1 Yıllık Getiri (%)</label>
+            <input id="newFundAnnual" type="number" step="0.01" min="0" max="300" required value="44.50" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="newFundTefas">TEFAS Durumu</label>
+            <select id="newFundTefas">
+              <option value="Açık">TEFAS'a Açık</option>
+              <option value="Kapalı">Sadece Banka Kanalı</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newFundFee">Yönetim Ücreti (%/yıl)</label>
+            <input id="newFundFee" type="number" step="0.05" min="0" max="10" value="1.00" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btnCancelModal" class="btn btn-ghost" type="button">İptal</button>
+          <button class="btn btn-primary" type="submit">Fonu Listeye Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Hızlı Mobil Menü">
+    <a href="#secSummary" class="mobile-nav-item active" data-nav="secSummary">Özet & Grafik</a>
+    <a href="#secFunds" class="mobile-nav-item" data-nav="secFunds">Fonlar</a>
+    <a href="#secPlan" class="mobile-nav-item" data-nav="secPlan">Plan</a>
+    <a href="#secTable" class="mobile-nav-item" data-nav="secTable">Tablo</a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
